@@ -193,6 +193,8 @@ def is_skills_install(args):
     if not command or not re.match(r'^(skills(?:@[^/]+)?|add-skill(?:@[^/]+)?)$',command):
         return False
     following = args[command_index+1:]
+    if following and following[0] == 'experimental_install' and '--dry-run' in following[1:]:
+        return False
     return bool(following and following[0] in ['add','a','update','experimental_sync','experimental_install'])
 
 

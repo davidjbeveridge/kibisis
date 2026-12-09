@@ -73,6 +73,7 @@ class AutomaticTests(unittest.TestCase):
             self.assertTrue(a.is_skills_install(args),args)
         for args in [['echo','skills','add'],['skills','--help'],['vite','build'],[]]:
             self.assertFalse(a.is_skills_install(args),args)
+        self.assertFalse(a.is_skills_install(['skills', 'experimental_install', '--force', '--dry-run']))
 
     def test_plugin_refresh_updates_exact_roots_and_new_version_policy(self):
         with tempfile.TemporaryDirectory(prefix='skillq-test-') as temp:
