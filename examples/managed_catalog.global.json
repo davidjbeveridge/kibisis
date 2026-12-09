@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 1,
+  "layer": "global",
+  "capabilities": {
+    "mcp.synthetic-editor": {
+      "kind": "mcp",
+      "title": "Synthetic editor bridge",
+      "portability": "portable",
+      "provenance": {
+        "source": "built-in-disposable-fixture",
+        "method": "review-required"
+      },
+      "discoverable": true,
+      "runtimeScope": "host-local",
+      "tools": [
+        "fixture_read"
+      ],
+      "setup": {
+        "vendor": "Synthetic editor",
+        "documentation": [
+          "https://modelcontextprotocol.io/specification/2025-06-18/basic/transports"
+        ],
+        "steps": [
+          "verify-provenance",
+          "install-on-this-machine",
+          "bind-local-endpoint",
+          "review-tools",
+          "activate-locally"
+        ],
+        "recipe": "synthetic-http-v1"
+      }
+    }
+  },
+  "profiles": {
+    "catalog-paperclip": {
+      "harness": "paperclip",
+      "expose": [],
+      "approvedInstalled": true,
+      "catalogAccess": true,
+      "canPropose": true
+    },
+    "catalog-opencode": {
+      "harness": "opencode",
+      "expose": [],
+      "approvedInstalled": true,
+      "catalogAccess": true,
+      "canPropose": true
+    },
+    "catalog-codex": {
+      "harness": "codex",
+      "expose": [],
+      "approvedInstalled": true,
+      "catalogAccess": true,
+      "canPropose": true
+    },
+    "catalog-claude": {
+      "harness": "claude",
+      "expose": [],
+      "approvedInstalled": true,
+      "catalogAccess": true,
+      "canPropose": true
+    },
+    "catalog-pi": {
+      "harness": "pi",
+      "expose": [],
+      "approvedInstalled": true,
+      "catalogAccess": true,
+      "canPropose": true
+    }
+  }
+}

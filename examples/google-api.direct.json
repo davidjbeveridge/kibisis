@@ -1,0 +1,48 @@
+{
+  "capabilities": {
+    "model.google-api": {
+      "availability": "missing",
+      "kind": "model",
+      "portability": "portable",
+      "provenance": {
+        "method": "official-interface-metadata",
+        "source": "https://ai.google.dev/gemini-api/docs/openai"
+      },
+      "provider": "provider.google-ai-studio",
+      "title": "Select an authorized API model later"
+    },
+    "provider.google-ai-studio": {
+      "accountScope": "global",
+      "auth": "reference",
+      "credentialStatus": "missing",
+      "endpoint": "https://generativelanguage.googleapis.com/v1beta/openai/",
+      "kind": "provider",
+      "portability": "portable",
+      "protocol": "openai",
+      "provenance": {
+        "method": "official-interface-metadata",
+        "source": "https://ai.google.dev/gemini-api/docs/openai"
+      },
+      "secretRefs": {
+        "apiKey": "env:GOOGLE_AI_STUDIO_API_KEY"
+      },
+      "title": "Direct Google AI Studio API; separate API account setup"
+    },
+    "route.google-api": {
+      "kind": "route",
+      "model": "model.google-api",
+      "portability": "portable",
+      "provenance": {
+        "method": "official-interface-metadata",
+        "source": "https://ai.google.dev/gemini-api/docs/openai"
+      },
+      "provider": "provider.google-ai-studio",
+      "title": "Direct Google API route; no subscription proxy"
+    }
+  },
+  "defaults": {
+    "global": "route.google-api"
+  },
+  "layer": "global",
+  "schemaVersion": 1
+}

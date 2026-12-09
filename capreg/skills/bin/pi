@@ -1,0 +1,3 @@
+#!/bin/sh
+# Skillq direct launchers
+exec "$HOME/.local/bin/skillq" run pi "$@"

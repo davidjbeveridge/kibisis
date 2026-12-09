@@ -1,0 +1,54 @@
+{
+  "name": "@davidjbeveridge/kibisis",
+  "version": "0.17.0",
+  "description": "Portable, context-efficient agent skills, MCPs, projects, and learning.",
+  "bin": {
+    "kibisis": "npm/cli.cjs",
+    "kib": "npm/cli.cjs"
+  },
+  "files": [
+    "capreg/**/*.py",
+    "capreg/**/*.mjs",
+    "capreg/schema.json",
+    "capreg/skills/*.md",
+    "capreg/skills/*.swift",
+    "capreg/skills/bin/*",
+    "bin/kib",
+    "npm/*.cjs",
+    "npm/*.py",
+    "docs/kibisis-install.md",
+    "docs/quickstart.md",
+    "CHANGELOG.md"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "os": [
+    "darwin",
+    "linux"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/davidjbeveridge/kibisis.git"
+  },
+  "license": "UNLICENSED",
+  "publishConfig": {
+    "access": "restricted",
+    "provenance": false
+  },
+  "keywords": [
+    "agent-skills",
+    "mcp",
+    "codex",
+    "claude-code",
+    "opencode",
+    "agent",
+    "cli"
+  ],
+  "scripts": {
+    "version:check": "python3 scripts/release.py version",
+    "version:set": "python3 scripts/release.py version --set",
+    "release:pack": "python3 scripts/release.py pack",
+    "test": "python3 -m unittest discover -s tests -v"
+  }
+}

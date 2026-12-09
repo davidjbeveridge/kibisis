@@ -1,0 +1,8 @@
+{
+  "capabilities": {},
+  "defaults": {
+    "project:example-project": "route.cliproxyapi-example-project"
+  },
+  "layer": "project",
+  "schemaVersion": 1
+}

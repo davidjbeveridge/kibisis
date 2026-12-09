@@ -1,0 +1,9 @@
+{
+  "capabilities": {},
+  "instance": {
+    "machine": "workstation-b",
+    "peerMode": "independent"
+  },
+  "layer": "machine",
+  "schemaVersion": 1
+}

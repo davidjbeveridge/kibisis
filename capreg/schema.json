@@ -1,0 +1,462 @@
+{
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "integer",
+      "enum": [
+        1
+      ]
+    },
+    "layer": {
+      "type": "string",
+      "enum": [
+        "global",
+        "project",
+        "machine",
+        "profile"
+      ]
+    },
+    "capabilities": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "connectorService": {
+            "type": "string",
+            "pattern": "[a-z0-9_][a-z0-9_-]{0,99}"
+          },
+          "catalog": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "adapter",
+              "toolkit",
+              "available",
+              "toolCount",
+              "expiresAt"
+            ],
+            "properties": {
+              "adapter": {
+                "type": "string",
+                "enum": [
+                  "composio"
+                ]
+              },
+              "toolkit": {
+                "type": "string",
+                "pattern": "[a-z0-9_][a-z0-9_-]{0,99}"
+              },
+              "available": {
+                "type": "boolean"
+              },
+              "toolCount": {
+                "type": "integer"
+              },
+              "expiresAt": {
+                "type": "integer"
+              }
+            }
+          },
+          "command": {
+            "type": "string"
+          },
+          "locator": {
+            "type": "string"
+          },
+          "nativeHarness": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "mcp",
+              "skill",
+              "provider",
+              "model",
+              "route",
+              "harness",
+              "cli",
+              "plugin",
+              "connector",
+              "mod"
+            ]
+          },
+          "portability": {
+            "type": "string",
+            "enum": [
+              "portable",
+              "native-only"
+            ]
+          },
+          "delete": {
+            "type": "boolean"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "provenance": {
+            "type": "object",
+            "properties": {
+              "source": {
+                "type": "string"
+              },
+              "method": {
+                "type": "string"
+              },
+              "marketplace": {
+                "type": "string"
+              },
+              "version": {
+                "type": "string"
+              },
+              "pluginId": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "source",
+              "method"
+            ]
+          },
+          "args": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "endpoint": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "secretRefs": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "pattern": "(env:[A-Z_][A-Z0-9_]*|secret://[A-Za-z0-9_./-]+)"
+            }
+          },
+          "omissions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "field": {
+                  "type": "string"
+                },
+                "action": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "field",
+                "action"
+              ]
+            }
+          },
+          "auth": {
+            "type": "string",
+            "enum": [
+              "none",
+              "reference",
+              "native-subscription"
+            ]
+          },
+          "credentialStatus": {
+            "type": "string",
+            "enum": [
+              "missing",
+              "unverified",
+              "configured"
+            ]
+          },
+          "accountScope": {
+            "type": "string",
+            "pattern": "(global|project:[A-Za-z0-9_.-]+)"
+          },
+          "provider": {
+            "type": "string"
+          },
+          "model": {
+            "type": "string"
+          },
+          "protocol": {
+            "type": "string",
+            "enum": [
+              "openai",
+              "ollama",
+              "native"
+            ]
+          },
+          "availability": {
+            "type": "string",
+            "enum": [
+              "available",
+              "missing",
+              "unknown"
+            ]
+          },
+          "versionProbe": {
+            "type": "boolean"
+          },
+          "adapter": {
+            "type": "string",
+            "enum": [
+              "cliproxyapi"
+            ]
+          },
+          "wireApi": {
+            "type": "string",
+            "enum": [
+              "chat-completions",
+              "responses"
+            ]
+          },
+          "upstreamIdentity": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "[A-Za-z][A-Za-z0-9_.:-]{0,99}"
+          },
+          "upstreamBindingVerified": {
+            "type": "boolean"
+          },
+          "remoteId": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "[A-Za-z0-9][A-Za-z0-9_.:/()-]{0,199}"
+          },
+          "cwd": {
+            "type": "string"
+          },
+          "tools": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "operations": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "required": [
+                "args"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "args": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "timeout": {
+                  "type": "integer",
+                  "enum": [
+                    5,
+                    10,
+                    20,
+                    30,
+                    60
+                  ]
+                },
+                "readOnly": {
+                  "type": "boolean"
+                }
+              }
+            }
+          },
+          "skillqContract": {
+            "type": "string"
+          },
+          "readOnly": {
+            "type": "boolean"
+          },
+          "extensionApi": {
+            "type": "string",
+            "enum": [
+              "claude-mod",
+              "opencode-v1-plugin",
+              "opencode-v2-plugin",
+              "pi-extension",
+              "codex-plugin"
+            ]
+          },
+          "minimumVersion": {
+            "type": "string",
+            "pattern": "[0-9]+\\.[0-9]+\\.[0-9]+"
+          },
+          "extensionFamily": {
+            "type": "string"
+          },
+          "platforms": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "darwin",
+                "linux",
+                "win32"
+              ]
+            }
+          },
+          "owner": {
+            "type": "string",
+            "minLength": 1
+          },
+          "discoverable": {
+            "type": "boolean"
+          },
+          "runtimeScope": {
+            "type": "string",
+            "enum": [
+              "host-local"
+            ]
+          },
+          "setup": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "vendor": {
+                "type": "string"
+              },
+              "documentation": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "steps": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "obtain-reviewed-release",
+                    "verify-provenance",
+                    "install-on-this-machine",
+                    "bind-local-endpoint",
+                    "review-tools",
+                    "activate-locally",
+                    "manual-vendor-setup",
+                    "sign-in-in-owning-harness"
+                  ]
+                }
+              },
+              "recipe": {
+                "type": "string",
+                "enum": [
+                  "synthetic-http-v1"
+                ]
+              }
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "profiles": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "harness": {
+            "type": "string",
+            "enum": [
+              "codex",
+              "paperclip",
+              "opencode",
+              "claude",
+              "pi"
+            ]
+          },
+          "expose": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "approvedInstalled": {
+            "type": "boolean"
+          },
+          "catalogAdapters": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "composio"
+              ]
+            }
+          },
+          "catalogAccess": {
+            "type": "boolean"
+          },
+          "canPropose": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "harness",
+          "expose"
+        ]
+      }
+    },
+    "defaults": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "importPolicy": {
+      "type": "string"
+    },
+    "instance": {
+      "type": "object",
+      "properties": {
+        "machine": {
+          "type": "string"
+        },
+        "profile": {
+          "type": "string"
+        },
+        "peerMode": {
+          "type": "string",
+          "enum": [
+            "independent"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "resolution": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "hasProjectLayer": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "hasProjectLayer"
+      ]
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "layer",
+    "capabilities"
+  ],
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

@@ -1,0 +1,16 @@
+{
+  "capabilities": {
+    "provider.cliproxyapi-personal": {
+      "endpoint": "http://127.0.0.1:8317/v1"
+    },
+    "provider.cliproxyapi-example-project": {
+      "endpoint": "http://127.0.0.1:18317/v1"
+    }
+  },
+  "instance": {
+    "machine": "workstation-b",
+    "peerMode": "independent"
+  },
+  "layer": "machine",
+  "schemaVersion": 1
+}

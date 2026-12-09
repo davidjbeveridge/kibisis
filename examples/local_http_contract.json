@@ -1,0 +1,17 @@
+{
+  "protocolVersion": "2025-06-18",
+  "serverVersion": "1.0.0",
+  "tools": [
+    {
+      "name": "fixture_read",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true
+      }
+    }
+  ]
+}

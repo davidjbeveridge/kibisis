@@ -1,0 +1,33 @@
+{
+  "capabilities": {
+    "mcp.demo": {
+      "args": [
+        "examples/demo_mcp.py"
+      ],
+      "command": "python3",
+      "kind": "mcp",
+      "portability": "portable",
+      "provenance": {
+        "method": "explicit-metadata",
+        "source": "curated-v1"
+      },
+      "title": "Nonsecret demo MCP configuration"
+    }
+  },
+  "layer": "global",
+  "profiles": {
+    "demo-codex": {
+      "expose": [
+        "mcp.demo"
+      ],
+      "harness": "codex"
+    },
+    "demo-paperclip": {
+      "expose": [
+        "mcp.demo"
+      ],
+      "harness": "paperclip"
+    }
+  },
+  "schemaVersion": 1
+}

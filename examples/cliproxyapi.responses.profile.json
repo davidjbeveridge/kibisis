@@ -1,0 +1,12 @@
+{
+  "capabilities": {
+    "provider.cliproxyapi-personal": {
+      "wireApi": "responses"
+    },
+    "provider.cliproxyapi-example-project": {
+      "wireApi": "responses"
+    }
+  },
+  "layer": "profile",
+  "schemaVersion": 1
+}

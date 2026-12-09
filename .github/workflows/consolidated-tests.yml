@@ -1,0 +1,78 @@
+name: Kibisis regression and package tests
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  tests:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Registry regression suite
+        run: python -m unittest discover -s tests -v
+      - uses: actions/setup-node@v4
+        if: always()
+        with:
+          node-version: '22'
+      - name: Provision pinned Codex CLI for isolated native prompt checks
+        if: always()
+        run: npm install --global @openai/codex@0.169.0
+      - name: Skillq regression suite
+        if: always()
+        run: python -m unittest discover -s capreg/skills -p 'test_*.py' -v
+      - name: Validate packaged entry points
+        if: always()
+        run: |
+          python -m pip install --no-deps .
+          kib --help
+          capreg --help
+          skillq --help
+          skillq-setup --help
+
+  reach-interop:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Install reviewed pinned Reach source
+        run: python -m pip install 'git+https://github.com/google/skill-reach.git@6568a12173d4b91c79e3d3844cdfa469f851e5da'
+      - name: Verify actual offline keyword CLI and report interchange
+        run: python -m examples.verify_reach_interop
+
+  kibisis-npx:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check synchronized release version
+        run: python scripts/release.py version
+      - name: Audit, pack and install using npx in an isolated home
+        run: bash examples/verify_kibisis_npx.sh

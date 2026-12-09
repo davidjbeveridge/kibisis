@@ -1,0 +1,165 @@
+{
+  "capabilities": {
+    "harness.codex": {
+      "kind": "harness",
+      "locator": "codex",
+      "portability": "portable",
+      "provenance": {
+        "method": "explicit-metadata",
+        "source": "curated-v1"
+      },
+      "title": "Local Codex; trusted same-user access"
+    },
+    "harness.paperclip": {
+      "kind": "harness",
+      "locator": "~/.paperclip/instances/default/harness/codex-subscription",
+      "nativeHarness": "paperclip",
+      "portability": "native-only",
+      "provenance": {
+        "method": "explicit-metadata",
+        "source": "curated-v1"
+      },
+      "title": "Preserved Paperclip Codex subscription wrapper"
+    },
+    "model.native-codex": {
+      "kind": "model",
+      "nativeHarness": "codex",
+      "portability": "native-only",
+      "provenance": {
+        "method": "explicit-metadata",
+        "source": "curated-v1"
+      },
+      "provider": "provider.codex-subscription",
+      "title": "Harness-selected native model"
+    },
+    "model.qwen": {
+      "kind": "model",
+      "portability": "portable",
+      "provenance": {
+        "method": "explicit-metadata",
+        "source": "curated-v1"
+      },
+      "provider": "provider.local-omlx",
+      "title": "Qwen3.5-9B-4bit"
+    },
+    "model.ta": {
+      "availability": "missing",
+      "kind": "model",
+      "portability": "portable",
+      "provenance": {
+        "method": "explicit-metadata",
+        "source": "curated-v1"
+      },
+      "provider": "provider.example-project-openai",
+      "title": "Example Project model choice pending"
+    },
+    "provider.codex-subscription": {
+      "accountScope": "global",
+      "auth": "native-subscription",
+      "kind": "provider",
+      "nativeHarness": "codex",
+      "portability": "native-only",
+      "provenance": {
+        "method": "explicit-metadata",
+        "source": "curated-v1"
+      },
+      "title": "Native Codex subscription escape route"
+    },
+    "provider.local-omlx": {
+      "accountScope": "global",
+      "auth": "none",
+      "endpoint": "http://127.0.0.1:11434/v1",
+      "kind": "provider",
+      "portability": "portable",
+      "protocol": "openai",
+      "provenance": {
+        "method": "explicit-metadata",
+        "source": "curated-v1"
+      },
+      "title": "Existing local-inference compatibility bridge"
+    },
+    "provider.example-project-openai": {
+      "accountScope": "project:example-project",
+      "auth": "reference",
+      "credentialStatus": "missing",
+      "endpoint": "https://api.openai.com/v1",
+      "kind": "provider",
+      "portability": "portable",
+      "protocol": "openai",
+      "provenance": {
+        "method": "explicit-metadata",
+        "source": "curated-v1"
+      },
+      "secretRefs": {
+        "apiKey": "env:EXAMPLE_PROJECT_OPENAI_API_KEY"
+      },
+      "title": "Example Project account identity; credential setup deferred"
+    },
+    "route.local": {
+      "kind": "route",
+      "model": "model.qwen",
+      "portability": "portable",
+      "provenance": {
+        "method": "explicit-metadata",
+        "source": "curated-v1"
+      },
+      "provider": "provider.local-omlx",
+      "title": "Local bridge metadata; no traffic tested"
+    },
+    "route.native": {
+      "kind": "route",
+      "model": "model.native-codex",
+      "portability": "portable",
+      "provenance": {
+        "method": "explicit-metadata",
+        "source": "curated-v1"
+      },
+      "provider": "provider.codex-subscription",
+      "title": "Native subscription default"
+    },
+    "route.example-project": {
+      "kind": "route",
+      "model": "model.ta",
+      "portability": "portable",
+      "provenance": {
+        "method": "explicit-metadata",
+        "source": "curated-v1"
+      },
+      "provider": "provider.example-project-openai",
+      "title": "Example Project billing; no personal fallback"
+    },
+    "skill.skillq-library": {
+      "availability": "missing",
+      "kind": "skill",
+      "locator": "skillq:library",
+      "portability": "portable",
+      "provenance": {
+        "method": "explicit-metadata",
+        "source": "curated-v1"
+      },
+      "title": "Skillq metadata/search/read integration pending on Workstation B"
+    }
+  },
+  "defaults": {
+    "global": "route.native"
+  },
+  "layer": "global",
+  "profiles": {
+    "codex-personal": {
+      "expose": [
+        "harness.codex",
+        "provider.codex-subscription",
+        "skill.skillq-library"
+      ],
+      "harness": "codex"
+    },
+    "paperclip-trial": {
+      "expose": [
+        "harness.paperclip",
+        "skill.skillq-library"
+      ],
+      "harness": "paperclip"
+    }
+  },
+  "schemaVersion": 1
+}

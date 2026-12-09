@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "layer": "profile",
+  "capabilities": {},
+  "profiles": {
+    "composio-catalog-preview": {
+      "harness": "opencode",
+      "expose": [],
+      "catalogAdapters": ["composio"]
+    }
+  }
+}

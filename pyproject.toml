@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "capability-registry"
+version = "0.17.0"
+description = "Kibisis: portable, context-efficient agent capabilities and projects"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.scripts]
+kib = "capreg.kib:main"
+capreg = "capreg.cli:main"
+skillq = "capreg.skills:main"
+skillq-setup = "capreg.skills:setup"
+
+[tool.setuptools.package-data]
+capreg = ["schema.json", "mcp_server.mjs", "upstream.mjs", "smoke.mjs"]
+"capreg.skills" = ["*.md", "*.swift", "bin/*"]
+
+[tool.setuptools.packages.find]
+include = ["capreg*"]

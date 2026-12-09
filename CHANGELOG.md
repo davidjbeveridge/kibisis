@@ -1,0 +1,9 @@
+# Changelog
+
+## [0.17.0]
+
+- Public-source distribution prepared from the consolidated Skillq and Capability Registry implementation with generic examples and fresh history.
+- Public Git source installer and exact Git-commit upgrades; new npm publication deferred.
+- Expanded architecture, harness qualification, migration and retirement documentation.
+- Retains ranked skill discovery, reviewed capability registry, local project adapters, learning interchange, gated promotion/rollback, private release delivery and optional scheduler.
+

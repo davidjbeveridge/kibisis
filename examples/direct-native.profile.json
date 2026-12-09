@@ -1,0 +1,8 @@
+{
+  "capabilities": {},
+  "defaults": {
+    "global": "route.native"
+  },
+  "layer": "profile",
+  "schemaVersion": 1
+}

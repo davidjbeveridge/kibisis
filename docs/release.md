@@ -1,0 +1,5 @@
+# Release process
+
+Use semantic versions; `npm run version:set -- VERSION` synchronizes npm, Python, CLI and MCP metadata. Add a matching changelog heading, run the version check, full regression suite and `npm run release:pack`. The pack command audits its explicit file allowlist, secret-like patterns, file sizes and exact content hash. Test the packed installer in an isolated home on Linux and macOS. Repository and npm archives have different exposure surfaces: review both. Never commit native config, personal paths, real credentials or recovery receipts.
+
+The public GitHub source is distributed through an exact commit or reviewed branch. No automatic npm publishing workflow is included. Do not publish on npmjs or change the visibility of existing private registry packages until the owner authorizes the next release and reviews the exact artifact. `publishConfig` remains restricted by default; the account owner must explicitly choose registry visibility and configure authentication. The source is UNLICENSED pending an explicit license choice.
