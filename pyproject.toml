@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "capability-registry"
-version = "0.18.0"
+version = "0.18.1"
 description = "Kibisis: portable, context-efficient agent capabilities and projects"
 requires-python = ">=3.11"
 dependencies = []

@@ -1,2 +1,2 @@
 """Single-user capability registry. Reuses existing runtimes; credentials stay external."""
-__version__ = "0.18.0"
+__version__ = "0.18.1"

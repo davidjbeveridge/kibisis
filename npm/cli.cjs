@@ -7,7 +7,7 @@ if (process.platform !== 'darwin' && process.platform !== 'linux') {
   process.exit(2);
 }
 const args = process.argv.slice(2);
-if (args.length && !(args.length === 1 && ['--help', '-h', '--version', '--setup'].includes(args[0]))) {
+if (args.length && args[0] !== '--setup' && !(args.length === 1 && ['--help', '-h', '--version'].includes(args[0]))) {
   console.error('npx installs the package; use the installed kib CLI for other commands.');
   process.exit(2);
 }

@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.18.1]
+
+- Guided Kibisis setup can register the operator MCP in Codex, including fresh installs with an explicit SDK path.
+
 ## [0.18.0]
 
 - Check and update skills from the installer lockfiles on clean and migrated Kibisis installs.

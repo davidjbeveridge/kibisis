@@ -50,7 +50,16 @@ tools and inventory-only entries retain the update lifecycle of their owner.
 
 ## Operator MCP
 
-Point a trusted local MCP client at this stdio command, using an existing Node
+`kib setup` previews global Codex registration for `kibisis`. Approve the
+preview or use `kib setup --yes` to apply it. The registration includes the
+full operator MCP and reuses Node and the SDK from a recognized Kibisis bridge
+when available. On a fresh Codex install, supply the installed SDK explicitly
+with `kib setup --operator-sdk-root /path/to/node_modules/@modelcontextprotocol/sdk`.
+The npm bootstrap accepts the same flags after `--setup`. Setup preserves any
+existing `kibisis` entry, including its configured tool selection. Start a
+new Codex session to discover the tools.
+
+For another trusted local MCP client, use this stdio command with an existing Node
 installation and the installed MCP SDK directory.
 
 ```sh

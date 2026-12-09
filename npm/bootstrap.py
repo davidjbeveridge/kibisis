@@ -11,8 +11,8 @@ try:
     result = install(source)
     print(canonical(result),end='')
     print('Kibisis installed. Run '+result['launcher']+' setup to review native integrations; add ~/.local/bin to PATH if needed.')
-    if '--setup' in sys.argv[1:]:
-        raise SystemExit(subprocess.call([result['launcher'],'setup']))
+    if sys.argv[1:2] == ['--setup']:
+        raise SystemExit(subprocess.call([result['launcher'],'setup',*sys.argv[2:]]))
 except (OSError, ValueError, KeyError, TypeError) as exc:
     print('Kibisis install blocked; check Python, private state, and existing launcher ownership.',file=sys.stderr)
     raise SystemExit(2)

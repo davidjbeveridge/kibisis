@@ -1,6 +1,6 @@
 {
   "name": "@davidjbeveridge/kibisis",
-  "version": "0.18.0",
+  "version": "0.18.1",
   "description": "Portable, context-efficient agent skills, MCPs, projects, and learning.",
   "bin": {
     "kibisis": "npm/cli.cjs",
