@@ -4,6 +4,7 @@ import os
 from pathlib import Path
 import re
 import signal
+import shutil
 import subprocess
 import sys
 import time
@@ -195,14 +196,19 @@ def is_skills_install(args):
     return bool(following and following[0] in ['add','a','update','experimental_sync','experimental_install'])
 
 
-def npx_main(argv=None):
+def npx_main(argv=None, *, allow_unconfigured=False):
     args = list(sys.argv[1:] if argv is None else argv)
     config_file = q.HOME/'.config/skill-directory/automatic.json'
-    config = json.loads(config_file.read_text())
-    real = config['real_npx']
-    if Path(real).resolve() == Path(sys.argv[0]).resolve():
+    if config_file.exists() or not allow_unconfigured:
+        real = json.loads(config_file.read_text())['real_npx']
+    else:
+        real = shutil.which('npx')
+    if not real:
+        raise ValueError('npx executable unavailable')
+    wrapper = Path(__file__).with_name('npx_wrapper.py')
+    if Path(real).resolve() in {wrapper.resolve(), Path(sys.argv[0]).resolve()}:
         raise ValueError('npx wrapper recursion')
-    if not is_skills_install(args):
+    if not is_skills_install(args) or (allow_unconfigured and not q.CONFIG.is_file()):
         os.execv(real,[real,*args])
     child = subprocess.Popen([real,*args])
     old_handlers = {}
@@ -221,7 +227,7 @@ def npx_main(argv=None):
             if result == 0:
                 return 70
     except (OSError,ValueError) as error:
-        print(f'skills installed, but automatic Codex policy update failed ({type(error).__name__}); run skillq auto-sync.',file=sys.stderr)
+        print(f'Skills operation finished, but automatic Codex policy update failed ({type(error).__name__}); run skillq auto-sync.',file=sys.stderr)
         if result == 0:
             return 70
     return result if result >= 0 else 128-result

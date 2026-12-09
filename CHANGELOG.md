@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.18.0]
+
+- Check and update skills from the installer lockfiles on clean and migrated Kibisis installs.
+- Route code updates and pinned skill release deployment through `kib update`.
+- Add a separate opt-in operator MCP with a tool for each public operator command.
+
 ## [0.17.0]
 
 - Public-source distribution prepared from the consolidated Skillq and Capability Registry implementation with generic examples and fresh history.

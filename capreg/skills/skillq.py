@@ -494,7 +494,9 @@ def main():
     read = sub.add_parser('read', help='Print one selected SKILL.md and its base directory')
     read.add_argument('id')
     for name, help_text in [('install', 'Install through the shared skills installer'),
-                            ('update', 'Update through the shared skills installer'),
+                            ('update', 'Update from recorded skill install sources'),
+                            ('refresh-project', 'Restore project skills from their lockfile, including local copies'),
+                            ('check-updates', 'Check recorded skill install sources for updates'),
                             ('run', 'Launch a harness with selective skill discovery')]:
         command = sub.add_parser(name, help=help_text)
         if name == 'run':
@@ -509,7 +511,8 @@ def main():
     auto.add_argument('--path', action='append', default=[])
     auto.add_argument('--refresh-plugins', action='store_true',help='Refresh native installed-plugin roots before local policy repair')
     # Pass all installer/launcher options through, even when they come first.
-    if len(sys.argv) > 1 and sys.argv[1] in ('install', 'update', 'run'):
+    if (len(sys.argv) > 1 and sys.argv[1] in ('install', 'update', 'refresh-project', 'check-updates', 'run')
+            and sys.argv[2:] not in (['--help'], ['-h'])):
         sys.path.insert(0, str(Path(__file__).resolve().parent))
         from harnesses import dispatch
         return dispatch(sys.argv[1], sys.argv[2:])

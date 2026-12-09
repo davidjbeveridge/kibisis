@@ -11,7 +11,7 @@ from .runtime import call_tool, codex_probe, mcp_command
 from .providers import provider_plan
 
 
-def main(argv=None):
+def build_parser():
     parser = argparse.ArgumentParser(description='Capability metadata registry and opt-in native adapters.')
     parser.add_argument('--config', action='append', default=[], help='JSON layers, in global/project/machine/profile order')
     from . import __version__
@@ -386,6 +386,11 @@ def main(argv=None):
     probe.add_argument('--model')
     probe.add_argument('--project')
     probe.add_argument('--execute', action='store_true')
+    return parser, sub.choices
+
+
+def main(argv=None):
+    parser, _ = build_parser()
     args = parser.parse_args(argv)
     try:
         if args.command in ('harness-matrix','harness-plan','harness-apply','harness-rollback'):

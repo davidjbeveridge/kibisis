@@ -41,6 +41,8 @@ kib --help
 
 Existing Skillq installations are discovered in place. Without a legacy config, read-only discovery looks in recognized local skill roots. Search ranks metadata; only the selected skill body is loaded. `kib read` uses the qualified ID and its resource directory, so same-name skills and project scopes remain distinct.
 
+Use `kib update --check` to check recorded skill sources and `kib update` to refresh them. Use `kib serve-operator-mcp` to expose selected Kibisis commands to a trusted local agent. [Update and MCP setup](docs/kibisis-install.md)
+
 ## Architecture
 
 ```text

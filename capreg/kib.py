@@ -10,7 +10,7 @@ import tempfile
 from . import __version__
 from .core import RegistryError, canonical
 
-SKILL_COMMANDS = {'search','read','stats','run','install','update','sync-codex','auto-sync'}
+SKILL_COMMANDS = {'search','read','stats','run','install','update','refresh-project','check-updates','sync-codex','auto-sync'}
 
 
 def _print(doc):
@@ -26,7 +26,7 @@ def _skills(argv):
     # Reuse the live legacy config if installed, with no copy of the inventory.
     # For code-only installation, discover native roots per invocation.
     config = Path(env.get('SKILLQ_CONFIG',str(Path.home()/'.config/skill-directory/config.json')))
-    if config.is_file() or 'SKILLQ_CONFIG' in env or argv[0] in ('install','update','run','auto-sync','sync-codex'):
+    if config.is_file() or 'SKILLQ_CONFIG' in env or argv[0] in ('install','update','refresh-project','check-updates','run','auto-sync','sync-codex'):
         return subprocess.call([sys.executable,'-B',str(script),*argv],env=env)
     from .legacy_skills import _plan
     plan = _plan(project=str(Path.cwd()),include_native=True)
@@ -42,19 +42,25 @@ def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
     if not argv or argv[0] in ('--help','-h'):
         print('Kibisis '+__version__+'\n'
-              'kib search|read|stats|run|install|update|sync-codex|auto-sync  (skills)\n'
+              'kib search|read|stats|run|install|update|refresh-project|check-updates|sync-codex|auto-sync  (skills)\n'
               'kib registry [capreg arguments]  (all registry commands)\n'
               'kib setup [--yes]  (guided, reviewed native migration)\n'
               'kib migrate [--help]  (review or apply legacy migration)\n'
+              'kib update --check | --restore-project | --kibisis | --releases\n'
               'kib upgrade [--check | --version VERSION | --ref SHA | --source CHECKOUT]\n'
               'kib rollback [--release ID]  (code release only)\n'
-              'kib doctor | sync | skills-setup | mcp-bridge\n'
+              'kib doctor | sync | skills-setup | mcp-bridge | serve-operator-mcp\n'
               'Existing registry commands also work directly as kib subcommands.')
         return 0
     if argv == ['--version']:
         print(__version__)
         return 0
     try:
+        if argv[0] == 'update' and len(argv) > 1:
+            target = {'--check': 'check-updates', '--kibisis': 'upgrade',
+                      '--releases': 'skill-release-tick', '--restore-project': 'refresh-project'}.get(argv[1])
+            if target:
+                argv = [target, *argv[2:]]
         command = argv[0]
         if command in SKILL_COMMANDS:
             return _skills(argv)
@@ -87,6 +93,9 @@ def main(argv=None):
         elif command == 'migrate':
             from .kib_migrate import main as migration
             return migration(argv[1:])
+        elif command == 'serve-operator-mcp':
+            from .operator_mcp import serve
+            return serve(argv[1:])
         elif command == 'mcp-bridge':
             parser = argparse.ArgumentParser(prog='kib mcp-bridge')
             parser.add_argument('--node',required=True)

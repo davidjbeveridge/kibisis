@@ -27,3 +27,46 @@ kib rollback
 Published registry upgrades will use `kib upgrade --check`, `kib upgrade`, or `kib upgrade --version VERSION`. The new public source version has not been published to npm. A previous private registry package does not establish availability on npmjs.com.
 
 Code rollback is separate from `kib migrate --rollback RECEIPT --expected-sha256 HASH`. Do not use code rollback to undo native or data changes. Keep state and receipts private.
+
+## Update managed installs
+
+`kib update --check --global` checks the recorded sources for global skills.
+`kib update --project --yes SKILL_NAME` refreshes a named project skill from its
+recorded source. Run project updates from the project directory. Omit the name to
+update the whole selected scope. These commands use the upstream skills installer
+and its lockfiles. For copies installed from local paths, run
+`kib update --restore-project --dry-run` to preview, then
+`kib update --restore-project` to reinstall the entire project lockfile. This
+can replace local edits and restores Git entries at their locked revisions.
+The update check returns a nonzero status when it finds updates.
+Skills copied or discovered without installer provenance need to be installed
+from a reviewed source before they can receive source updates.
+
+`kib update --kibisis` accepts the same source options as `kib upgrade`. Use
+`--kibisis --ref SHA` for a reviewed Git release or `--kibisis --source PATH` for
+a reviewed local checkout. `kib update --releases` accepts the same settings as
+`kib skill-release-tick` and deploys only pinned subscriptions. Native vendor
+tools and inventory-only entries retain the update lifecycle of their owner.
+
+## Operator MCP
+
+Point a trusted local MCP client at this stdio command, using an existing Node
+installation and the installed MCP SDK directory.
+
+```sh
+kib serve-operator-mcp --sdk-root /path/to/node_modules/@modelcontextprotocol/sdk \
+  --allow check-updates --allow update --allow doctor
+```
+
+Use `--all` to expose every public Kibisis operator command to that client.
+The existing profile-scoped capability MCP is a separate server. The transport
+entry points themselves start servers and are configured in the client.
+
+Each operator command has its own tool, such as `kib_update`, `kib_upgrade`,
+or `kib_projects_list`. Supply the command's flags and operands in the
+`arguments` array. Registry tools also accept `configs` in layer order.
+Call the corresponding tool directly for update checks, Kibisis code upgrades,
+and pinned release deployment. Pass `["--help"]` for command usage where the
+CLI supports it. Tools use the server's working directory and local user
+permissions. Calls have no terminal input and return stdout and an exit status.
+Grant `--all` only to clients you trust with the full local CLI.

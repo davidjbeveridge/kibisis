@@ -99,10 +99,14 @@ def configure_instructions(write):
 
 
 def dispatch(command, args):
-    if command in ('install', 'update'):
+    if command == 'refresh-project':
+        from automatic import npx_main
+        return npx_main(['skills', 'experimental_install', '--force', *args], allow_unconfigured=True)
+    installer_command = {'install': 'add', 'update': 'update', 'check-updates': 'check'}.get(command)
+    if installer_command:
         # Use the managed wrapper even if a shell cached the original npx.
         from automatic import npx_main
-        return npx_main(['skills', 'add' if command == 'install' else 'update', *args])
+        return npx_main(['skills', installer_command, *args], allow_unconfigured=True)
 
     if not args or args[0] in ('-h', '--help'):
         print('Usage: skillq run <codex|claude|pi|opencode|fx|openclaw|hermes|paperclip> [arguments]')

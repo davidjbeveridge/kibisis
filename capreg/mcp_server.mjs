@@ -9,7 +9,7 @@ try {
   const { McpServer } = await fromSdk('server/mcp.js');
   const { StdioServerTransport } = await fromSdk('server/stdio.js');
   const { z } = await import(pathToFileURL(path.join(sdkRoot, '../..', 'zod', 'index.js')).href);
-  const server = new McpServer({ name: 'capability-registry', version: '0.17.0' });
+  const server = new McpServer({ name: 'capability-registry', version: '0.18.0' });
   const invoke = (name, args) => new Promise((resolve) => {
     const base = configs.flatMap((config) => ['--config', config]);
     const proc = execFile(python, ['-m', 'capreg', ...base, 'runtime-tool', '--profile', profile], {
