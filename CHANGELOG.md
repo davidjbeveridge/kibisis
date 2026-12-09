@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.18.2]
+
+- Bundle a Codex chat skill for Kibisis command discovery and invocation through reviewed setup.
+
 ## [0.18.1]
 
 - Guided Kibisis setup can register the operator MCP in Codex, including fresh installs with an explicit SDK path.

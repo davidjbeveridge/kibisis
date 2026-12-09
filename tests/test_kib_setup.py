@@ -7,6 +7,9 @@ class SetupTests(unittest.TestCase):
     def setUp(self):
         self.plan={'plan':'/fixture/plan.json','sha256':'a'*64,'changes':[{'path':'/fixture/AGENTS.md'}],'blocked':[]}
         self.status={'releaseVerified':True,'legacySkillqConfig':True}
+        skill = patch('capreg.kib_setup._chat_skill_plan', return_value={'status': 'installed'})
+        skill.start()
+        self.addCleanup(skill.stop)
 
     def test_noninteractive_is_preview_only(self):
         with patch('capreg.kib_setup.kib_install.doctor',return_value=self.status), \

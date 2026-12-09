@@ -48,6 +48,14 @@ a reviewed local checkout. `kib update --releases` accepts the same settings as
 `kib skill-release-tick` and deploys only pinned subscriptions. Native vendor
 tools and inventory-only entries retain the update lifecycle of their owner.
 
+## Use Kibisis from Codex chat
+
+Approved setup installs the bundled `kib` skill alongside the operator MCP.
+In the Codex CLI or IDE composer, type `$kib` and select it. Use `$kib help`
+for the command list or `$kib install OWNER/REPOSITORY` with a skill source.
+In Codex CLI, `/skills` also opens the skill picker. In ChatGPT desktop,
+look for `kib` in the Skills sidebar.
+
 ## Operator MCP
 
 `kib setup` previews global Codex registration for `kibisis`. Approve the

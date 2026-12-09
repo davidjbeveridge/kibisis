@@ -62,7 +62,7 @@ def set_version(version):
 
 
 def allowed(name):
-    if name in ALLOWED_TOP:
+    if name in ALLOWED_TOP or name == 'capreg/skills/chat/kib/SKILL.md':
         return True
     p=PurePosixPath(name)
     if (not p.parts or p.parts[0]!='capreg' or
@@ -101,7 +101,7 @@ def audit(archive,version):
                     fail('Unexpected package identity, dependencies, or install lifecycle scripts.')
     required={'package/'+name for name in ALLOWED_TOP if name!='LICENSE'}
     required.update('package/'+name for name in ('capreg/kib.py','capreg/kib_install.py','capreg/kib_setup.py','capreg/schema.json',
-                    'capreg/mcp_server.mjs','capreg/operator_mcp.mjs','capreg/operator_mcp.py','capreg/skills/skillq.py','capreg/skills/SkillEvents.swift'))
+                    'capreg/mcp_server.mjs','capreg/operator_mcp.mjs','capreg/operator_mcp.py','capreg/skills/chat/kib/SKILL.md','capreg/skills/skillq.py','capreg/skills/SkillEvents.swift'))
     if not required<=names:
         fail('Missing required package files: '+', '.join(sorted(required-names)))
     return {'version':version,'files':len(names),'uncompressedBytes':total,

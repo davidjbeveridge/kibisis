@@ -1,6 +1,6 @@
 {
   "name": "@davidjbeveridge/kibisis",
-  "version": "0.18.1",
+  "version": "0.18.2",
   "description": "Portable, context-efficient agent skills, MCPs, projects, and learning.",
   "bin": {
     "kibisis": "npm/cli.cjs",
@@ -11,6 +11,7 @@
     "capreg/**/*.mjs",
     "capreg/schema.json",
     "capreg/skills/*.md",
+    "capreg/skills/chat/kib/SKILL.md",
     "capreg/skills/*.swift",
     "capreg/skills/bin/*",
     "bin/kib",
