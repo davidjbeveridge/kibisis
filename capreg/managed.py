@@ -17,7 +17,7 @@ import tempfile
 from .core import RegistryError, canonical, load, resolve
 from .operations import atomic_json, digest
 
-CLIENTS = ('paperclip', 'opencode', 'codex', 'claude', 'pi')
+CLIENTS = ('paperclip', 'opencode', 'codex', 'claude', 'pi', 'hermes')
 RUNTIME_KINDS = ('cli', 'mcp', 'connector', 'skill', 'plugin', 'mod')
 
 
@@ -31,7 +31,7 @@ def local_path(value):
         raise RegistryError('machine state must use absolute nonsymlink paths')
     if any((p / '.git').exists() for p in path.parents):
         raise RegistryError('machine state must stay outside Git and metadata sync')
-    for native in (Path.home()/'.codex', Path.home()/'.config/opencode', Path.home()/'.paperclip', Path.home()/'.claude', Path.home()/'.pi'):
+    for native in (Path.home()/'.codex', Path.home()/'.config/opencode', Path.home()/'.paperclip', Path.home()/'.claude', Path.home()/'.pi', Path.home()/'.hermes'):
         if path == native or native in path.parents:
             raise RegistryError('managed test state must stay outside active client homes')
     return path

@@ -57,7 +57,7 @@ def candidate(ident,value):
     if result['portability'] not in ('portable','native-only'):raise RegistryError('invalid portability')
     if kind in ('plugin','mod') and result['portability']!='native-only':raise RegistryError('native extensions stay native')
     if result['portability']=='native-only':
-        if value.get('nativeHarness') not in ('codex','claude','pi','opencode','paperclip'):raise RegistryError('native owner required')
+        if value.get('nativeHarness') not in ('codex','claude','pi','opencode','paperclip','hermes'):raise RegistryError('native owner required')
         result['nativeHarness']=value['nativeHarness']
     if 'setup' in value:result['setup']=setup(value['setup'])
     if 'tools' in value:

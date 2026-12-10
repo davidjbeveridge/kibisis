@@ -69,7 +69,7 @@ def allowed(name):
         any(part.startswith('.') or part in ('__pycache__','node_modules') for part in p.parts)):
         return False
     if p.parts[:3]==('capreg','skills','bin'):
-        return len(p.parts)==4 and p.name in ('claude','opencode','pi','fx')
+        return len(p.parts)==4 and p.name in ('claude','opencode','pi','fx','hermes')
     return p.suffix in ('.py','.mjs') or name=='capreg/schema.json' or (
         len(p.parts)==3 and p.parts[1]=='skills' and p.suffix in ('.md','.swift'))
 

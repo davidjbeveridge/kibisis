@@ -11,6 +11,7 @@ INSTRUCTION_FILES = {
     'pi': '.pi/agent/AGENTS.md',
     'opencode': '.config/opencode/AGENTS.md',
     'fx': '.fx/AGENTS.md',
+    'hermes': '.hermes/SOUL.md',
 }
 INSTRUCTION = ('Before specialized work, run `~/.local/bin/skillq search "<task keywords>"` '
                'and read the relevant result with `~/.local/bin/skillq read <qualified-id>`. '
@@ -23,6 +24,7 @@ MAINTENANCE = {
     'claude': {'auth', 'doctor', 'install', 'mcp', 'plugin', 'setup-token', 'update', 'upgrade'},
     'opencode': {'auth', 'completion', 'mcp', 'providers', 'uninstall', 'upgrade'},
     'fx': {'doctor', 'help', 'login', 'logout', 'mcp', 'setup', 'upgrade'},
+    'hermes': {'auth', 'config', 'doctor', 'mcp', 'plugins', 'setup', 'skills', 'uninstall', 'update'},
 }
 
 

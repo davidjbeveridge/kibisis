@@ -45,11 +45,42 @@ class KibMigrationTests(unittest.TestCase):
         unowned=self.home/'.claude/CLAUDE.md'
         unowned.parent.mkdir()
         unowned.write_text('My instructions say \x60skillq search\x60.')
+        foreign=self.home/'.hermes/SOUL.md'
+        foreign.parent.mkdir()
+        foreign.write_text('User-managed Hermes instructions still use \x60skillq search\x60.')
         plan=migration.plan()
         self.agents.write_text(self.original+'New edit')
         with self.assertRaises(RegistryError):
             migration.apply(plan['plan'],plan['sha256'])
         self.assertIn('skillq search',unowned.read_text())
+        self.assertIn('skillq search',foreign.read_text())
+
+    def test_hermes_instruction_and_launcher_migration(self):
+        soul=self.home/'.hermes/SOUL.md';soul.parent.mkdir()
+        original_soul=('User text stays.\n## Shared skill discovery\n\n'
+                       'Before specialized work use ~/.local/bin/skillq search and \x60skillq read\x60.\n')
+        soul.write_text(original_soul)
+        launcher=self.home/'.local/share/skill-directory/bin/hermes';launcher.parent.mkdir(parents=True)
+        original_launcher='#!/bin/sh\n# Skillq direct launchers\nexec "$HOME/.local/bin/skillq" run hermes "$@"\n'
+        launcher.write_text(original_launcher);launcher.chmod(0o755)
+        native=self.home/'.hermes/config.yaml'
+        original_native=('model: "preserve"\nmcp_servers:\n  capability_registry:\n'
+                         '    command: "/stable/kib"\n    args: ["mcp-bridge"]\n')
+        # Native YAML is not a migration source; even unsupported legacy flow syntax stays untouched.
+        native.write_bytes(original_native.encode())
+        plan=migration.plan()
+        changed={row['path'] for row in plan['changes']}
+        self.assertIn(str(soul),changed);self.assertIn(str(launcher),changed)
+        self.assertNotIn(str(native),changed)
+        result=migration.apply(plan['plan'],plan['sha256'])
+        self.assertIn('~/.local/bin/kib search',soul.read_text())
+        self.assertIn('\x60kib read\x60',soul.read_text())
+        self.assertIn('exec "$HOME/.local/bin/kib" run hermes "$@"',launcher.read_text())
+        self.assertEqual(native.read_bytes(),original_native.encode())
+        self.assertEqual(migration.rollback(result['receipt'],result['receiptSha256'])['restored'],3)
+        self.assertEqual(soul.read_bytes(),original_soul.encode())
+        self.assertEqual(launcher.read_bytes(),original_launcher.encode())
+        self.assertEqual(native.read_bytes(),original_native.encode())
 
     def test_native_surgical_json_and_toml(self):
         old={'command':'/usr/bin/node','args':['/old/capreg/mcp_server.mjs','/sdk','/python','profile','/registry.json'],

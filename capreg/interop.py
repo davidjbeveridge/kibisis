@@ -4,7 +4,7 @@ from pathlib import Path
 from .core import RegistryError,canonical
 from .managed import local_path
 from .operations import digest
-KINDS=('paperclip-v1','opencode-v1','opencode-v2','codex','claude','pi')
+KINDS=('paperclip-v1','opencode-v1','opencode-v2','codex','claude','pi','hermes')
 NAME='capability_registry'
 MATRIX={
  'paperclip-v1':{'version':'legacy opencode_local + reviewed OpenCode V1','surface':'harness OpenCode JSON config','hook':'scoped watcher; no agent-wide installer hook'},
@@ -12,14 +12,15 @@ MATRIX={
  'opencode-v2':{'version':'2.3.2 qualified','surface':'2.3.2 native mcp add; removals use native mcp.servers config editing','hook':'scoped watcher'},
  'codex':{'version':'0.169.0 observed','surface':'codex mcp add/remove/list; config.toml','hook':'scoped watcher'},
  'claude':{'version':'2.1.286 observed','surface':'claude mcp add-json/remove; project .mcp.json','hook':'scoped watcher; not a claimed installer event'},
- 'pi':{'version':'1.6.0 native installer and config qualified','surface':'pi mcp add/remove when supported; mcp.json','hook':'scoped watcher; no native installer event claimed'}
+ 'pi':{'version':'1.6.0 native installer and config qualified','surface':'pi mcp add/remove when supported; mcp.json','hook':'scoped watcher; no native installer event claimed'},
+ 'hermes':{'version':'1.0.0 observed','surface':'explicit config.yaml; native hermes mcp add/remove/list/get/test/enable/disable','hook':'scoped watcher; no native installer event claimed'}
 }
 def kind(value):
     if value not in KINDS:raise RegistryError('unsupported or unqualified harness integration')
     return value
 
 def path_keys(value):
-    return ['mcp','servers'] if value=='opencode-v2' else ['mcp'] if value in ('opencode-v1','paperclip-v1') else ['mcp_servers'] if value=='codex' else ['mcpServers']
+    return ['mcp','servers'] if value=='opencode-v2' else ['mcp'] if value in ('opencode-v1','paperclip-v1') else ['mcp_servers'] if value in ('codex','hermes') else ['mcpServers']
 
 def json_clean(text, trailing=True):
     # Replace comments with spaces, keeping offsets for surgical native edits.
@@ -70,6 +71,9 @@ def json_load(raw):
 
 def parse(raw,value):
     if len(raw)>1000000:raise RegistryError('native config exceeds bounded scope')
+    if value=='hermes':
+        from .hermes_yaml import parse_servers
+        return parse_servers(raw)
     try:d=tomllib.loads(raw.decode()) if value=='codex' else json_load(raw)
     except (ValueError,UnicodeError):raise RegistryError('incomplete or unsupported config; preserve previous observations') from None
     current=d
@@ -158,6 +162,9 @@ def proposed_bytes(raw,value,entry):
         from .codexinstall import toml_value
         block='\n[mcp_servers.capability_registry]\n'+''.join(k+' = '+toml_value(v)+'\n' for k,v in sorted(entry.items()))
         return raw+block.encode()
+    if value=='hermes':
+        from .hermes_yaml import add_server
+        return add_server(raw,entry)
     return json_add(raw,[*path_keys(value),NAME],entry)
 
 def profile_scope(value,configs,profile):

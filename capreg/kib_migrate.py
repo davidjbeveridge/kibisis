@@ -23,12 +23,13 @@ TEXT_MARKERS = ('## Selective skill discovery','## Shared skill discovery',
                 'name: skill-search')
 INSTRUCTIONS = ('.agents/skills/skill-search/SKILL.md','.codex/AGENTS.md',
                 '.claude/CLAUDE.md','.config/opencode/AGENTS.md',
-                '.pi/agent/AGENTS.md','.fx/AGENTS.md',
+                '.pi/agent/AGENTS.md','.fx/AGENTS.md','.hermes/SOUL.md',
                 '.local/share/skill-directory/INSTRUCTIONS.md',
                 '.local/share/skill-directory/bin/claude',
                 '.local/share/skill-directory/bin/opencode',
                 '.local/share/skill-directory/bin/pi',
-                '.local/share/skill-directory/bin/fx')
+                '.local/share/skill-directory/bin/fx',
+                '.local/share/skill-directory/bin/hermes')
 NATIVE = (('codex','.codex/config.toml'),('claude','.claude.json'),
           ('opencode-v1','.config/opencode/opencode.json'),
           ('opencode-v1','.config/opencode/opencode.jsonc'),

@@ -9,7 +9,7 @@ import unittest
 from unittest.mock import patch
 
 import skillq
-from harnesses import INSTRUCTION, configure_launchers
+from harnesses import INSTRUCTION, MARKER, configure_instructions, configure_launchers
 from shared_library import consolidate
 
 
@@ -27,7 +27,7 @@ class SharedLibraryTests(unittest.TestCase):
             cli.write_text(f'#!/bin/sh\nexec "{sys.executable}" "{source}" "$@"\n')
             cli.chmod(0o755)
             env = {'HOME': str(home), 'PATH': str(native)}
-            harnesses = ('claude', 'pi', 'opencode', 'fx')
+            harnesses = ('claude', 'pi', 'opencode', 'fx', 'hermes')
             for name in harnesses:
                 probe = native/name
                 probe.write_text(f'#!{sys.executable}\n'
@@ -69,8 +69,32 @@ class SharedLibraryTests(unittest.TestCase):
             self.assertEqual(overlay['permission'], {'bash': 'ask', 'skill': 'deny'})
             self.assertTrue(overlay['instructions'][0].endswith('/INSTRUCTIONS.md'))
             self.assertEqual(launch('pi', 'install', 'source')[0], ['install', 'source'])
+            self.assertEqual(launch('hermes', '--model', 'selected')[0], ['--model', 'selected'])
+            self.assertEqual(launch('hermes', 'mcp', 'list')[0], ['mcp', 'list'])
             self.assertEqual(launch('claude', '--model', 'selected', SKILLQ_NATIVE_SKILLS='1')[0],
                              ['--model', 'selected'])
+
+    def test_hermes_instructions_leave_native_config_and_external_dirs_untouched(self):
+        with TemporaryDirectory(prefix='skillq-test-') as temporary:
+            home = Path(temporary).resolve()
+            native = home/'native'; native.mkdir()
+            executable = native/'hermes'; executable.write_text('#!/bin/sh\nexit 0\n'); executable.chmod(0o755)
+            config = home/'.hermes/config.yaml'; config.parent.mkdir()
+            original = b'skills:\n  external_dirs:\n    - "/keep/this/path"\n'
+            config.write_bytes(original)
+
+            def write(path, data, mode):
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(data)
+                path.chmod(mode)
+
+            with patch.object(skillq, 'HOME', home), patch.dict(os.environ, {'PATH': str(native)}, clear=True):
+                configure_instructions(write)
+                configure_instructions(lambda *_: self.fail('Instruction setup was not idempotent'))
+            soul = home/'.hermes/SOUL.md'
+            self.assertIn(MARKER, soul.read_text())
+            self.assertIn('skillq search', soul.read_text())
+            self.assertEqual(config.read_bytes(), original)
 
     def test_preserves_resources_paths_and_scope(self):
         with TemporaryDirectory(prefix='skillq-test-') as temporary:

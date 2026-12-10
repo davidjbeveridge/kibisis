@@ -57,10 +57,21 @@ def checked_path(path):
 def import_config(path):
     path = checked_path(path)
     resolved = path.resolve()
-    supported = ('config.toml', 'mcp.json', '.mcp.json', 'settings.json', 'providers.json', 'plugins.json')
+    supported = ('config.toml', 'config.yaml', 'mcp.json', '.mcp.json', 'settings.json', 'providers.json', 'plugins.json')
     if path.name not in supported or resolved.name not in supported:
 
         raise RegistryError('unsupported filename; only nonsecret configuration filenames allowed')
+    if 'config.yaml' in (path.name, resolved.name):
+        try:
+            from .hermes_yaml import parse_servers
+            with path.open('rb') as stream:
+                raw = stream.read(1_000_001)
+            if len(raw) > 1_000_000:
+                raise RegistryError('bounded Hermes configuration required')
+            servers = parse_servers(raw)
+        except (OSError, ValueError, UnicodeError, RegistryError):
+            raise RegistryError('configuration could not be parsed; source text suppressed') from None
+        return import_data({'mcp_servers': servers}, path.name)
     try:
         raw = path.read_bytes()
         data = tomllib.loads(raw.decode()) if path.suffix == '.toml' else json.loads(raw)
@@ -81,7 +92,8 @@ def import_data(data, source='config.toml'):
             continue
         ident = 'mcp.' + _id(name, f'unknown-{index}')
         e = _entry('mcp', ident, source)
-        e['enabled'] = config.get('enabled', True) is True
+        e['enabled'] = (config.get('enabled', True) is True and
+                        config.get('disabled', False) is not True)
         if 'url' in config:
             url = safe_url(config['url'])
             if url:
@@ -107,7 +119,7 @@ def import_data(data, source='config.toml'):
             refs['bearer'] = 'env:' + bearer
         if refs:
             e['secretRefs'] = refs
-        known = {'url', 'command', 'enabled', 'args', 'env', 'env_vars', 'bearer_token_env_var', 'http_headers', 'headers', 'env_http_headers', 'startup_timeout_sec', 'tool_timeout_sec'}
+        known = {'url', 'command', 'enabled', 'disabled', 'args', 'env', 'env_vars', 'bearer_token_env_var', 'http_headers', 'headers', 'env_http_headers', 'startup_timeout_sec', 'tool_timeout_sec'}
         if set(config) - known:
             _omit(e, 'unrecognized-fields', 'Additional fields omitted; review locally.')
         if name in ('node_repl', 'paperclip') or 'codex-subscription' in e.get('command', ''):
@@ -175,7 +187,7 @@ def import_data(data, source='config.toml'):
 
 def inventory(home=None):
     home = Path(home or Path.home())
-    names = ('gh', 'aws', 'bw', 'wrangler', 'codex', 'claude', 'fx', 'paperclipai', 'node', 'npx', 'python3', 'skillq')
+    names = ('gh', 'aws', 'bw', 'wrangler', 'codex', 'claude', 'fx', 'paperclipai', 'node', 'npx', 'python3', 'skillq', 'hermes')
     caps = {}
     for name in names:
         executable = shutil.which(name)

@@ -156,7 +156,7 @@ class RegistryTests(unittest.TestCase):
             with patch('shutil.which',return_value='/bin/tool'):
                 d,report=inventory(root)
             self.assertEqual(report['brokenCodexSkillLinks'],1)
-            self.assertEqual(len(d['capabilities']),12)
+            self.assertEqual(len(d['capabilities']),13)
 
     def test_skillq_contract_and_search(self):
         d=resolve([import_metadata([{'id':'writer','body':'never-store-this','availability':'missing'}])])

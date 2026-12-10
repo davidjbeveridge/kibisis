@@ -377,7 +377,8 @@
               "paperclip",
               "opencode",
               "claude",
-              "pi"
+              "pi",
+              "hermes"
             ]
           },
           "expose": {

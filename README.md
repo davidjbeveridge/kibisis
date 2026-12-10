@@ -85,6 +85,7 @@ The Python core uses the standard library and reads ordinary skill files, rather
 | OpenCode | V1/V2 registry adapters; V2 project location API; selective launch and project deep links |
 | Antigravity / agy | Recognized native skill roots and interactive project launch; configure supported instructions locally |
 | Claude Code / Pi / fx | Selective launch adapters and recognized legacy instructions; profile-specific MCP where supported |
+| Hermes | Scoped explicit `config.yaml` MCP plan/apply/rollback and opt-in watcher; selective `SOUL.md` instructions and direct launcher; Hermes 1.0.0 observed, with native-version qualification required |
 | Paperclip | Reviewed V1 capability adapter; live V2 runner compatibility still requires qualification |
 | Other harnesses | Explicit skill roots and project records; use documented native setup where supported |
 

@@ -35,7 +35,7 @@ def build_parser():
     p=sub.add_parser('local-activate')
     for flag in ('state','id','url','contract','expected-contract-sha256','owner','expected-sha256'):p.add_argument('--'+flag,required=True)
     p.add_argument('--read-only-reviewed',action='store_true',help='Explicit independent read-only review for selected tools lacking annotation hints')
-    p.add_argument('--artifact',action='append',required=True);p.add_argument('--client',action='append',choices=('paperclip','opencode','codex','claude','pi'),required=True)
+    p.add_argument('--artifact',action='append',required=True);p.add_argument('--client',action='append',choices=('paperclip','opencode','codex','claude','pi','hermes'),required=True)
     sub.add_parser('harness-matrix')
     p=sub.add_parser('harness-plan')
     for flag in ('harness','native-config','profile','sdk-root','state','out'):p.add_argument('--'+flag,required=True)
@@ -102,10 +102,10 @@ def build_parser():
         if action in ('machine-approve','reconcile-adopt'):
             p.add_argument('--owner',required=True); p.add_argument('--expected-sha256',required=True)
         if action=='machine-approve':
-            p.add_argument('--client',choices=('paperclip','opencode','codex','claude','pi'),action='append',required=True)
+            p.add_argument('--client',choices=('paperclip','opencode','codex','claude','pi','hermes'),action='append',required=True)
             p.add_argument('--artifact',action='append',default=[])
         if action in ('machine-status','client-prepare'):
-            p.add_argument('--client',choices=('paperclip','opencode','codex','claude','pi') if action=='machine-status' else ('paperclip','opencode','codex'),required=True)
+            p.add_argument('--client',choices=('paperclip','opencode','codex','claude','pi','hermes') if action=='machine-status' else ('paperclip','opencode','codex'),required=True)
         if action=='client-prepare':
             p.add_argument('--profile',required=True);p.add_argument('--sdk-root',required=True)
             p.add_argument('--executable',required=True);p.add_argument('--out',required=True)

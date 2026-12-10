@@ -9,7 +9,7 @@ try {
   const { McpServer } = await fromSdk('server/mcp.js');
   const { StdioServerTransport } = await fromSdk('server/stdio.js');
   const { z } = await import(pathToFileURL(path.join(sdkRoot, '../..', 'zod', 'index.js')).href);
-  const server = new McpServer({ name: 'capability-registry', version: '0.18.2' });
+  const server = new McpServer({ name: 'capability-registry', version: '0.19.0' });
   const invoke = (name, args) => new Promise((resolve) => {
     const base = configs.flatMap((config) => ['--config', config]);
     const proc = execFile(python, ['-m', 'capreg', ...base, 'runtime-tool', '--profile', profile], {
@@ -44,7 +44,7 @@ try {
     server.registerTool('catalog_describe',{description:'Describe eligible catalog setup and local readiness without credentials, paths or grants.',inputSchema:{id:z.string().max(80)},annotations:{readOnlyHint:true,destructiveHint:false,openWorldHint:false}},args=>invoke('catalog_describe',args));
   }
   const setupSchema=z.object({vendor:z.string().max(60).optional(),documentation:z.array(z.string().max(300)).max(5).optional(),steps:z.array(z.enum(['obtain-reviewed-release','verify-provenance','install-on-this-machine','bind-local-endpoint','review-tools','activate-locally','manual-vendor-setup','sign-in-in-owning-harness'])).max(8).optional(),recipe:z.literal('synthetic-http-v1').optional()}).strict();
-  const proposalSchema=z.object({kind:z.enum(['mcp','connector','skill','cli','plugin','mod']),title:z.string().min(1).max(100),portability:z.enum(['portable','native-only']).optional(),nativeHarness:z.enum(['codex','claude','pi','opencode','paperclip']).optional(),discoverable:z.boolean().optional(),setup:setupSchema.optional(),tools:z.array(z.string().max(60)).max(30).optional(),runtimeScope:z.literal('host-local').optional()}).strict();
+  const proposalSchema=z.object({kind:z.enum(['mcp','connector','skill','cli','plugin','mod']),title:z.string().min(1).max(100),portability:z.enum(['portable','native-only']).optional(),nativeHarness:z.enum(['codex','claude','pi','opencode','paperclip','hermes']).optional(),discoverable:z.boolean().optional(),setup:setupSchema.optional(),tools:z.array(z.string().max(60)).max(30).optional(),runtimeScope:z.literal('host-local').optional()}).strict();
   if (policy.proposals === true) server.registerTool('catalog_propose',{
     description:'Stage untrusted non-executable catalog add/update metadata for separate operator review. Cannot apply, install, activate or change grants.',
     inputSchema:{id:z.string().max(80),entry:proposalSchema},

@@ -4,7 +4,7 @@ from unittest.mock import patch
 from capreg.core import RegistryError,canonical,load
 from capreg.operations import digest
 from capreg import interop,watch,proposals
-from test_catalog_workflow import document
+from tests.test_catalog_workflow import document
 
 class NativeInteropTests(unittest.TestCase):
     def setUp(self):
@@ -13,12 +13,30 @@ class NativeInteropTests(unittest.TestCase):
         self.sdk=self.root/'sdk';self.ledger=self.root/'ledger.json'
     def config(self,kind,servers=None):
         servers={} if servers is None else servers
-        file=self.root/(kind+('.toml' if kind=='codex' else '.json'))
+        file=self.root/(kind+('.toml' if kind=='codex' else '.yaml' if kind=='hermes' else '.json'))
         if kind=='codex':
             from capreg.codexinstall import toml_value
             raw='model = "OPERATOR_MODEL"\n# Keep operator comments\n[model_providers.owned]\nbase_url = "https://operator.invalid/v1"\nenv_key = "OPERATOR_REF"\n'
             for name,e in servers.items():raw+='\n[mcp_servers.'+name+']\n'+''.join(k+' = '+toml_value(v)+'\n' for k,v in e.items())
             file.write_text(raw)
+        elif kind=='hermes':
+            rows=['model: "OPERATOR_MODEL"','provider:','  owned:','    apiKey: "INLINE_SYNTHETIC_SENTINEL"',
+                  '    baseURL: "https://operator.invalid/v1"','mcp_servers:']
+            for name,e in servers.items():
+                rows.append('  '+name+':')
+                for key,value in e.items():
+                    if isinstance(value,list):
+                        if not value:rows.append('    '+key+': []')
+                        else:
+                            rows.append('    '+key+':')
+                            rows.extend('    - '+json.dumps(item) for item in value)
+                    elif isinstance(value,dict):
+                        if not value:rows.append('    '+key+': {}')
+                        else:
+                            rows.append('    '+key+':')
+                            rows.extend('      '+json.dumps(k)+': '+json.dumps(v) for k,v in value.items())
+                    else:rows.append('    '+key+': '+json.dumps(value))
+            file.write_text('\n'.join(rows)+'\n')
         else:
             d={'model':'OPERATOR_MODEL','provider':{'owned':{'apiKey':'INLINE_SYNTHETIC_SENTINEL','baseURL':'https://operator.invalid/v1'}}}
             cursor=d
