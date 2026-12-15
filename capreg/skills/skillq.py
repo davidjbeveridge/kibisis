@@ -74,6 +74,17 @@ def settings():
     return json.loads(CONFIG.read_text())
 
 
+def in_app_bundle(path):
+    """True when path (or its symlink target) lives inside a sealed .app bundle."""
+    path = Path(path)
+    if any(part.endswith('.app') for part in path.parts):
+        return True
+    try:
+        return any(part.endswith('.app') for part in path.resolve().parts)
+    except OSError:
+        return False
+
+
 def walk_skills(root):
     """Follow folder symlinks; stop at a skill; skip backup/cache trees and cycles."""
     pending, seen = [root], set()
@@ -84,6 +95,8 @@ def walk_skills(root):
             if real in seen:
                 continue
             seen.add(real)
+            if in_app_bundle(real):
+                continue
             if path.is_file():
                 if path.name == 'SKILL.md':
                     yield path
@@ -184,6 +197,8 @@ def installed_plugins(command='codex'):
 def project_sources(cwd=None):
     """Only the current directory's ancestor scopes, stopping at a Git root."""
     here = Path(cwd or Path.cwd()).resolve()
+    if any(part.endswith('.app') for part in here.parts):
+        return []
     found = []
     for parent in [here, *here.parents]:
         if parent == HOME or parent == Path('/'):
@@ -414,7 +429,7 @@ def policy_updates(entries, config, inherited_paths=(), global_overrides=None):
     disabled = set()
     config_files = [HOME/'.codex/config.toml']
     for entry in entries:
-        if entry['source'].startswith('project/'):
+        if entry['source'].startswith('project/') and not in_app_bundle(entry['path']):
             skill_path = Path(entry['path'])
             for parent in skill_path.parents:
                 if parent.name in ('.agents', '.codex', '.claude', '.opencode'):
@@ -431,13 +446,15 @@ def policy_updates(entries, config, inherited_paths=(), global_overrides=None):
                 if not path.is_absolute():
                     path = config_file.parent / path
                 disabled.add((path if path.name == 'SKILL.md' else path/'SKILL.md').resolve())
-    paths = {Path(path) for path in inherited_paths}
-    paths.update(Path(entry['path']) for entry in entries if entry['source'] != 'claude')
+    paths = {Path(path) for path in inherited_paths if not in_app_bundle(path)}
+    paths.update(Path(entry['path']) for entry in entries
+                 if entry['source'] != 'claude' and not in_app_bundle(entry['path']))
     # Desktop context can read the installed cache even when skillq correctly
     # indexes an enabled plugin's live source. Repair both without adding a
     # second catalog entry or touching stale cached versions.
     for root in config.get('plugin_roots',[]):
         for mirror in root.get('policy_paths',[]):
+            if in_app_bundle(mirror): continue
             paths.update(walk_skills(Path(mirror).expanduser()))
     retained = {Path(entry['path']).resolve() for entry in entries
                 if entry['name'] in keep and not entry['source'].startswith('project/')
@@ -449,6 +466,8 @@ def policy_updates(entries, config, inherited_paths=(), global_overrides=None):
                 retained.add(skill.resolve())
     updates = []
     for skill in sorted(paths):
+        if in_app_bundle(skill):
+            continue
         if not skill.is_file() or skill.resolve() in retained or skill.resolve() in disabled:
             continue
         path = skill.parent/'agents/openai.yaml'
