@@ -48,6 +48,9 @@ final class Worker {
     }
     func ignored(_ path: String) -> Bool {
         let parts = path.split(separator: "/").map(String.init)
+        // Never sync into sealed application bundles (e.g. Hermes Agent.app):
+        // writing there invalidates the code signature and fights the updater.
+        if parts.contains(where: { $0.hasSuffix(".app") }) { return true }
         let temporary = URL(fileURLWithPath: NSTemporaryDirectory()).resolvingSymlinksInPath().path
         return parts.contains(where: { (excluded.contains($0) && ($0 != ".cache" || !pluginArea(path))) || $0.hasPrefix("skill-install-") || $0.hasPrefix("skillq-native-capture-") || $0.hasPrefix("skillq-test-") })
             || (path.hasPrefix(temporary + "/") && parts.contains(where: { $0.hasPrefix("skills-") }))

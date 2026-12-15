@@ -14,8 +14,15 @@ MARKERS = ['/.agents/skills', '/.codex/skills', '/.claude/skills', '/.opencode/s
 WATCHER_TIMEOUT_SECONDS = 20
 
 
+def in_app_bundle(value):
+    """True when path is inside a sealed macOS .app bundle (never write there)."""
+    return any(part.endswith('.app') for part in Path(value).expanduser().absolute().parts)
+
+
 def skill_root(value):
     text = str(Path(value).expanduser().absolute())
+    if in_app_bundle(text):
+        return None
     for marker in MARKERS:
         offset = text.find(marker)
         if offset >= 0 and (len(text) == offset+len(marker) or text[offset+len(marker)] == '/'):
@@ -76,19 +83,20 @@ def auto_sync(cwd=None, paths=(), source='manual', refresh_plugins=False):
             config['plugin_roots']=plugin_roots
             q.atomic_text(q.CONFIG,json.dumps(config,indent=2)+'\n',0o600)
         from registration import register, ignored, normalized
-        paths=[normalized(value) for value in paths]
+        paths=[normalized(value) for value in paths if not in_app_bundle(value)]
         migration = {}
         if config.get('shared_library'):
             from shared_library import consolidate
             migration = consolidate(config, paths, scan_all=source in ('npx', 'manual') or not paths)
         registered,created,conflicts,registration_updates = register(paths,config,cwd,reconcile_all=source=='watcher' and not paths)
-        roots = {root for value in paths if not ignored(value) and (root := skill_root(value)) is not None and root.is_dir()}
-        roots.update(root for _,root in q.project_sources(cwd))
+        roots = {root for value in paths if not ignored(value) and (root := skill_root(value)) is not None and not in_app_bundle(root) and root.is_dir()}
+        roots.update(root for _,root in q.project_sources(cwd) if not in_app_bundle(root))
         state = q.HOME/'.local/state/skill-directory'
         projects_file = state/'projects.json'
         previous = json.loads(projects_file.read_text()) if projects_file.is_file() else []
+        previous = [project for project in previous if not in_app_bundle(project)]
         if source=='watcher' and not paths:
-            roots.update(root for project in previous for _,root in q.project_sources(Path(project)))
+            roots.update(root for project in previous for _,root in q.project_sources(Path(project)) if not in_app_bundle(root))
         extra = list(registered)
         projects = set()
         for root in sorted(roots):

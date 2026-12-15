@@ -15,6 +15,13 @@ IGNORED_PARTS = {'node_modules','.npm','.cache','.git','.Trash','__pycache__',
 def ignored(path):
     path=Path(path)
     parts=path.parts
+    # Never materialize aliases or policies inside sealed application bundles
+    # (e.g. Hermes Agent.app): writes there break code signatures and updates.
+    try:
+        resolved=path.resolve()
+    except OSError:
+        resolved=path
+    if any(part.endswith('.app') for part in (*parts, *resolved.parts)):return True
     if any(part in IGNORED_PARTS for part in parts):return True
     if any(parts[i:i+2]==('Library','Caches') for i in range(len(parts)-1)):return True
     if any(part.startswith(('skill-install-','skillq-native-capture-')) for part in parts):return True
@@ -98,6 +105,9 @@ def register(values,config,cwd=None,reconcile_all=False):
     state=q.HOME/'.local/state/skill-directory'
     registry=state/'registrations.json'
     records=json.loads(registry.read_text()) if registry.is_file() else {}
+    records={key:record for key,record in records.items()
+             if not ignored(record.get('path',''))
+             and not (record.get('project') and ignored(record['project']))}
     original=dict(records)
     entries=[];created=0;conflicts=0;policy_changes=0;new_changes=[]
     # Do not add aliases for skills already reached through a native global root.
