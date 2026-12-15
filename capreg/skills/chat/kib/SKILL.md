@@ -10,4 +10,7 @@ Use the installed `kib` CLI from the current project directory. If it is missing
 - For skill discovery use `kib search QUERY` and `kib read ID`. To check installed skill updates use `kib update --check`. Apply updates only when requested.
 - When the host permits a Kibisis MCP call, map the command to its `kib_*` tool, replacing hyphens in the command name with underscores. Supply the CLI flags and operands as separate strings in `arguments`. Keep registry layer paths in `configs`.
 
+- For LaunchAgent errors (EX_CONFIG), inspect the program path in the `.plist` and compare against the live `which` output. If the launchd path is stale or missing, update the `ProgramArguments[0]` to the full path of an existing binary.
+- Before re-enabling a failed LaunchAgent, verify the binary exists at the path recorded in `.plist`; update the `.plist` entry before `launchctl bootstrap` if missing or stale.
+
 Pass arguments literally and report the command's result. For project operations, use the intended project's working directory.
